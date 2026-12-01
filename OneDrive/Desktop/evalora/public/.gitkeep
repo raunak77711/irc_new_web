@@ -1,1 +1,0 @@
-# Keeps public/ present in git so the Docker build can COPY it.
