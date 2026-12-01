@@ -1,0 +1,388 @@
+/* Page styles sit above shared components and below utilities. */
+@layer theme, base, components, pages, utilities;
+
+@import "tailwindcss";
+@import "./styles/chrome.css" layer(pages);
+@import "./styles/home.css" layer(pages);
+@import "./styles/pages.css" layer(pages);
+
+/* Tokens ------------------------------------------------------------------ */
+
+@theme {
+  /* Paper, ink, and the navy of the wordmark. */
+  --color-paper: #fafaf7;
+  --color-sheet: #ffffff;
+  --color-ink: #0a2233;
+  --color-navy: #104c72;
+  --color-deep: #092a41;
+  --color-quiet: #46606f;
+  --color-rule: #cfd6d6;
+  --color-point: #ef4452;
+
+  /* The three pale shapes inside the mark, made solid. */
+  --color-mist: #cae9f0;
+  --color-blush: #fcd8d8;
+  --color-leaf: #e6f2d6;
+
+  --font-serif: var(--font-inria), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+:root {
+  /* Motion */
+  --micro: 200ms;
+  --standard: 380ms;
+  --page: 420ms;
+  --editorial: 780ms;
+  --stagger: 70ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Space */
+  --gutter: clamp(1.25rem, 3.4vw, 4rem);
+  --gap: clamp(1rem, 1.8vw, 2rem);
+  --section: clamp(5.5rem, 12vw, 13rem);
+  --header: 5.75rem;
+
+  /* Type */
+  --t-mega: clamp(3.1rem, 8.1vw, 10.4rem);
+  --t-display: clamp(2.7rem, 6.4vw, 8rem);
+  --t-title: clamp(2.1rem, 4.3vw, 5rem);
+  --t-heading: clamp(1.6rem, 2.5vw, 2.85rem);
+  --t-lede: clamp(1.3rem, 1.8vw, 2rem);
+  --t-body: clamp(1.0625rem, 0.98rem + 0.28vw, 1.25rem);
+  --t-small: clamp(0.9375rem, 0.91rem + 0.1vw, 1.0625rem);
+}
+
+/* Base -------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    font-size: var(--t-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+
+  p, li, dd { text-wrap: pretty; }
+
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 4px;
+  }
+  .on-dark :focus-visible,
+  :focus-visible.on-dark { outline-color: #fff; }
+
+  ::selection { background: var(--color-navy); color: #fff; }
+
+  button { cursor: pointer; }
+
+  /* Focus targets reached by script or by hash should not draw a ring. */
+  main:focus { outline: none; }
+}
+
+/* Type -------------------------------------------------------------------- */
+
+@layer components {
+  .mega, .display, .title, .heading, .lede {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    text-wrap: balance;
+  }
+  .mega    { font-size: var(--t-mega);    line-height: 0.98; letter-spacing: -0.043em; }
+  .display { font-size: var(--t-display); line-height: 1;    letter-spacing: -0.04em; }
+  .title   { font-size: var(--t-title);   line-height: 1.06; letter-spacing: -0.032em; }
+  .heading { font-size: var(--t-heading); line-height: 1.14; letter-spacing: -0.022em; }
+  .lede    { font-size: var(--t-lede);    line-height: 1.36; letter-spacing: -0.012em; text-wrap: pretty; }
+  .small   { font-size: var(--t-small);   line-height: 1.5; }
+  .quiet   { color: var(--color-quiet); }
+  .on-dark .quiet { color: #b4c8d4; }
+  .label   { font-size: var(--t-small); font-weight: 500; line-height: 1.4; }
+  .measure { max-width: 34em; }
+  .nums    { font-variant-numeric: tabular-nums lining-nums; }
+
+  /* Grid */
+  .wrap { padding-inline: var(--gutter); }
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+  @media (min-width: 48rem) {
+    .grid-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  }
+  .section { padding-block: var(--section); }
+}
+
+/* Drawn and moving parts ---------------------------------------------------- */
+
+@layer components {
+  /* The line ---------------------------------------------------------------- */
+
+  .line {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .line-g > path { fill: none; stroke-linecap: butt; }
+  .line-g > .line-end { stroke-linecap: round; }
+  .line-point { fill: var(--color-point); }
+  .line-runner { fill: var(--color-point); opacity: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .line[data-mode="load"] .line-g > path:not(.line-track),
+    .js .line[data-mode="view"] .line-g > path:not(.line-track) {
+      stroke-dasharray: 1 2;
+    }
+    .line[data-mode="load"] .line-g > path:not(.line-track),
+    .js .line[data-mode="view"][data-in] .line-g > path:not(.line-track) {
+      animation: draw calc(var(--b) * var(--T)) linear calc(var(--D) + var(--a) * var(--T)) both;
+    }
+    .js .line[data-mode="view"]:not([data-in]) .line-g > path:not(.line-track) { stroke-dashoffset: 1.02; }
+
+    .line[data-mode="load"] .line-point,
+    .js .line[data-mode="view"][data-in] .line-point {
+      animation: point var(--standard) var(--ease) both;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation-delay: var(--point-delay, var(--D));
+    }
+    .js .line[data-mode="view"]:not([data-in]) .line-point { opacity: 0; }
+
+    .js .line[data-mode="scroll"] .line-g > path:not(.line-track) {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: calc(1.02 - 1.02 * clamp(0, (var(--p, 1) - var(--s)) / var(--l), 1));
+    }
+
+    /* A figure that arrives by shared transition is already drawn. */
+    [data-navigated] .line[data-mode="load"].line-carried .line-g > path { animation: none; }
+  }
+
+  @keyframes draw {
+    from { stroke-dashoffset: 1.02; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes point {
+    from { opacity: 0; transform: scale(0.2); }
+  }
+
+  /* Headlines: revealed line by line ---------------------------------------- */
+
+  .lines > span { display: block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lines > span {
+      overflow: clip;
+      overflow-clip-margin: 0.05em;
+      padding-block: 0.06em 0.24em;
+      margin-block: -0.06em -0.24em;
+      padding-inline: 0.06em;
+      margin-inline: -0.06em;
+    }
+    .lines > span > span { display: block; }
+    .lines[data-mode="load"] > span > span,
+    .js .lines[data-in] > span > span {
+      animation: rise var(--editorial) var(--ease) calc(var(--delay, 0ms) + var(--i) * var(--stagger)) both;
+    }
+    .js .lines[data-reveal]:not([data-in]) > span > span { transform: translateY(125%); }
+  }
+  @keyframes rise {
+    from { transform: translateY(125%); }
+  }
+
+  /* Content: arrives quietly ------------------------------------------------ */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .enter { animation: enter 640ms var(--ease) var(--delay, 0ms) both; }
+    .fade { animation: fade 600ms var(--ease) var(--delay, 0ms) both; }
+
+    .js [data-reveal="fade"]:not([data-in]) { opacity: 0; }
+    .js [data-reveal="fade"] { transition: opacity 700ms var(--ease) var(--delay, 0ms); }
+
+    .js [data-reveal="rise"]:not([data-in]) { opacity: 0; transform: translateY(1.25rem); }
+    .js [data-reveal="rise"] {
+      transition:
+        opacity 640ms var(--ease) var(--delay, 0ms),
+        transform 640ms var(--ease) var(--delay, 0ms);
+    }
+
+    .js [data-reveal="rule"]:not([data-in]) { transform: scaleX(0); }
+    .js [data-reveal="rule"] {
+      transform-origin: left;
+      transition: transform 800ms var(--ease) var(--delay, 0ms);
+    }
+
+    .js [data-reveal="mask"]:not([data-in]) { clip-path: inset(0 0 100% 0); }
+    .js [data-reveal="mask"] {
+      clip-path: inset(0);
+      transition: clip-path 800ms var(--ease) var(--delay, 0ms);
+    }
+
+    /* A list whose rows follow one another. */
+    .js [data-reveal="list"]:not([data-in]) > * { opacity: 0; transform: translateY(0.9rem); }
+    .js [data-reveal="list"] > * {
+      transition:
+        opacity 560ms var(--ease) calc(var(--i, 0) * 55ms),
+        transform 560ms var(--ease) calc(var(--i, 0) * 55ms);
+    }
+    [data-reveal="list"] > :nth-child(2) { --i: 1; }
+    [data-reveal="list"] > :nth-child(3) { --i: 2; }
+    [data-reveal="list"] > :nth-child(4) { --i: 3; }
+    [data-reveal="list"] > :nth-child(5) { --i: 4; }
+    [data-reveal="list"] > :nth-child(6) { --i: 5; }
+    [data-reveal="list"] > :nth-child(7) { --i: 6; }
+    [data-reveal="list"] > :nth-child(8) { --i: 7; }
+    [data-reveal="list"] > :nth-child(n + 9) { --i: 8; }
+  }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(0.9rem); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+  }
+
+  /* Links and actions ------------------------------------------------------- */
+
+  /* A text link. The rule beneath it is the line; the point runs along it. */
+  .thread {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 0.42em;
+    color: inherit;
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .thread::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 1.5px;
+    background: currentColor;
+  }
+  .thread::after {
+    content: "";
+    position: absolute;
+    inset: auto -3.5px -2.75px;
+    height: 7px;
+    background: radial-gradient(circle at center, var(--color-point) 3.2px, transparent 3.7px) 0 0 / 7px 7px no-repeat;
+    opacity: 0;
+    transition:
+      background-position var(--standard) var(--ease),
+      opacity var(--micro) var(--ease);
+  }
+  @media (hover: hover) {
+    .thread:hover::after,
+    .thread-host:hover .thread::after { background-position: 100% 0; opacity: 1; }
+  }
+  .thread:focus-visible::after { background-position: 100% 0; opacity: 1; }
+
+  /* A list link: the underline grows from the left. */
+  .grow {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    padding-bottom: 0.1em;
+    transition: background-size var(--standard) var(--ease);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .grow:hover,
+    .grow-host:hover .grow { background-size: 100% 1px; }
+  }
+  .grow:focus-visible { background-size: 100% 1px; }
+
+  /* The one solid button. */
+  .action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0.85rem 1.75rem;
+    background: var(--color-navy);
+    color: #fff;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color var(--micro) var(--ease), color var(--micro) var(--ease);
+  }
+  .action::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.85rem;
+    border-radius: 50%;
+    background: var(--color-point);
+    transition: transform var(--standard) var(--ease);
+  }
+  .action--light { background: #fff; color: var(--color-navy); }
+  @media (hover: hover) {
+    .action:hover { background: var(--color-deep); }
+    .action--light:hover { background: var(--color-mist); color: var(--color-deep); }
+    .action:hover::before { transform: scale(1.45); }
+  }
+
+  /* Rules */
+  .rule { height: 1px; background: var(--color-rule); border: 0; margin: 0; }
+}
+
+/* Route transitions ------------------------------------------------------- */
+
+::view-transition { pointer-events: none; }
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+::view-transition-old(.page) { animation: fade 160ms ease-in both reverse; }
+::view-transition-new(.page) {
+  animation:
+    fade 320ms var(--ease) 110ms both,
+    page-in var(--page) var(--ease) 80ms both;
+}
+@keyframes page-in {
+  from { transform: translateY(16px); }
+}
+::view-transition-group(.carry) { animation-duration: var(--page); animation-timing-function: var(--ease); }
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Print: the governance page is meant to be read on paper too. */
+@media print {
+  header, footer, .line, .no-print { display: none !important; }
+  body { background: #fff; }
+}
